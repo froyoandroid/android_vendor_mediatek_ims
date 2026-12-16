@@ -28,6 +28,13 @@ blob_fixups: blob_fixups_user_type = {
         .add_needed('libaudioclient_shim.so'),
     'system_ext/lib64/libimsma.so': blob_fixup()
         .replace_needed('libsink.so', 'libsink-mtk.so'),
+    # Releases camera buffers with IGraphicBufferConsumer::releaseBuffer() from
+    # before bq_gl_fence_cleanup, which also took an EGLDisplay and an EGLSyncKHR;
+    # load the fence into the third argument instead.
+    'system_ext/lib64/libsource.so': blob_fixup()
+        .binary_regex_replace(b'\x25\x00\x00\xb0\xa5\xbc\x45\xf9\x00\x01\\?\xd6', b'\x23\x00\x00\xb0\x63\xbc\x45\xf9\x00\x01\x3f\xd6')
+        .binary_regex_replace(b'\x25\x00\x00\xd0\xa5\xbc\x45\xf9\x00\x01\\?\xd6', b'\x23\x00\x00\xd0\x63\xbc\x45\xf9\x00\x01\x3f\xd6')
+        .binary_regex_replace(b'\x25\x00\x00\xf0\xa5\xbc\x45\xf9\x00\x01\\?\xd6', b'\x23\x00\x00\xf0\x63\xbc\x45\xf9\x00\x01\x3f\xd6'),
 }  # fmt: skip
 
 module = ExtractUtilsModule(
