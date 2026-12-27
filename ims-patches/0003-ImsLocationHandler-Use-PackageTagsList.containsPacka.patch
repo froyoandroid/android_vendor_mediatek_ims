@@ -1,0 +1,29 @@
+From dd671d5324d155c40c636dab64fd6d2131f0b1a7 Mon Sep 17 00:00:00 2001
+From: Firenza <75577700+froyoandroid@users.noreply.github.com>
+Date: Mon, 28 Dec 2026 00:58:00 +0700
+Subject: [PATCH] ImsLocationHandler: Use PackageTagsList.containsPackage()
+
+PackageTagsList.includes(String) was deprecated in favour of
+containsPackage(String) and is gone from the platform now.
+isPackageInLocationSettingsWhitelist() still calls it when an emergency
+call asks for a network location, so the call throws NoSuchMethodError,
+kills com.mediatek.ims and drops the emergency call.
+
+Call containsPackage(), which has the same semantics.
+---
+ smali/com/mediatek/wfo/impl/ImsLocationHandler.smali | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/smali/com/mediatek/wfo/impl/ImsLocationHandler.smali b/smali/com/mediatek/wfo/impl/ImsLocationHandler.smali
+index f960537..8650623 100644
+--- a/smali/com/mediatek/wfo/impl/ImsLocationHandler.smali
++++ b/smali/com/mediatek/wfo/impl/ImsLocationHandler.smali
+@@ -4522,7 +4522,7 @@
+     .local v2, "whitelist":Landroid/os/PackageTagsList;
+     if-eqz v2, :cond_0
+ 
+-    invoke-virtual {v2, v1}, Landroid/os/PackageTagsList;->includes(Ljava/lang/String;)Z
++    invoke-virtual {v2, v1}, Landroid/os/PackageTagsList;->containsPackage(Ljava/lang/String;)Z
+ 
+     move-result v3
+ 
